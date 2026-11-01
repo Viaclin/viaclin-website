@@ -15,6 +15,7 @@ import VideoFrame from '../components/VideoFrame.astro';
 import LogoMarquee from '../components/LogoMarquee.astro';
 import ContactBand from '../components/ContactBand.astro';
 import Rotor from '../components/Rotor.astro';
+import FilmPlayer from '../components/FilmPlayer.astro';
 import Icon from '../components/Icon.astro';
 import { site } from '../data/site';
 import { videos } from '../data/videos';
@@ -106,6 +107,9 @@ const emptyPixel = 'data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALA
 
   <!-- mission: the tagline and the purpose behind the work -->
   <Mission />
+
+  <!-- the brand film, on navy between the mission and the first service area. It plays on demand, with sound -->
+  <FilmPlayer />
 
   <!-- film 2: pumps. Supply Chain Consultancy -->
   <section class="section" aria-labelledby="scc-title">

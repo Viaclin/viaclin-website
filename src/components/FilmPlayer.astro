@@ -1,0 +1,68 @@
+---
+// The brand film: three minutes with a voiceover, so it waits for a visitor to press play. Native controls,
+// a poster from the title card, and English captions that a visitor can switch on from the player.
+// preload="none" keeps the page weight down: nothing but the poster loads until play.
+// Files live in public/video: viaclinfilm.mp4, viaclinfilm.jpg, viaclinfilm.webp and viaclinfilm.vtt.
+interface Props {
+  id?: string;
+}
+
+const { id = 'film' } = Astro.props;
+const headingId = `${id}-title`;
+---
+
+<section class="section section--navy film" id={id} aria-labelledby={headingId}>
+  <div class="container">
+    <div class="section-head film__head" data-reveal>
+      <p class="eyebrow eyebrow--on-film">Film</p>
+      <h2 id={headingId}>Viaclin in three minutes</h2>
+      <p class="lead">
+        From the first filled vial to the patient's door: where supply programmes stall, the three ways we work, and
+        the senior network behind every engagement.
+      </p>
+    </div>
+    <figure class="film__frame" data-reveal="scale">
+      <video
+        controls
+        playsinline
+        preload="none"
+        width="1920"
+        height="1080"
+        poster="/video/viaclinfilm.jpg"
+        aria-describedby={`${id}-note`}
+      >
+        <source src="/video/viaclinfilm.mp4" type="video/mp4" />
+        <track kind="captions" src="/video/viaclinfilm.vtt" srclang="en" label="English" />
+        <a href="/video/viaclinfilm.mp4">Download the Viaclin film</a>
+      </video>
+      <figcaption class="film__note" id={`${id}-note`}>Three minutes, with voiceover. Captions are in the player menu.</figcaption>
+    </figure>
+  </div>
+</section>
+
+<style>
+  .film__head {
+    max-width: 780px;
+  }
+
+  .film__frame {
+    margin: 0;
+  }
+
+  .film__frame video {
+    display: block;
+    width: 100%;
+    height: auto;
+    aspect-ratio: 16 / 9;
+    border-radius: var(--radius-xl);
+    background: var(--night);
+    /* a faint ring, so the navy poster still reads as a frame on the navy band */
+    box-shadow: var(--shadow-float), 0 0 0 1px rgba(255, 255, 255, 0.16);
+  }
+
+  .film__note {
+    margin-top: var(--space-4);
+    font-size: var(--text-sm);
+    opacity: 0.82;
+  }
+</style>
