@@ -5,6 +5,7 @@ import { track } from './analytics';
 import { getUtm } from './utm';
 
 const CLOSE_OUT_MESSAGE = 'I would like to discuss the nine-step close-out.';
+const TRAINING_MESSAGE = 'I would like free access to the Viaclin SCM training courses for my team.';
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 
 type Field = HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement;
@@ -44,9 +45,13 @@ function showError(field: Field, message: string): void {
 }
 
 function applyTopic(root: HTMLElement, topic: string | undefined | null): void {
+  const message = root.querySelector<HTMLTextAreaElement>('textarea[name="message"]');
+  if (topic === 'scm-training') {
+    if (message && !message.value) message.value = TRAINING_MESSAGE;
+    return;
+  }
   if (topic !== 'close-out') return;
   const stage = root.querySelector<HTMLSelectElement>('select[name="stage"]');
-  const message = root.querySelector<HTMLTextAreaElement>('textarea[name="message"]');
   if (stage) stage.value = 'Trial close-out';
   if (message && !message.value) message.value = CLOSE_OUT_MESSAGE;
 }
