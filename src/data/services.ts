@@ -24,7 +24,7 @@ export const serviceCards = [
 
 export const consultancyPoints = [
   'Bespoke planning and forecasting',
-  'Clinical trial supply, from IRT set-up to QP release',
+  'Clinical trial supply, from IRT set-up to final reconciliation',
   'CMO and CDMO sourcing, contracts and oversight',
   'Greenfield operations set-up, from blank page to licence',
 ];
@@ -85,7 +85,7 @@ export const principles = [
 export const network = [
   {
     title: 'Matched to the problem',
-    body: 'Consultants join per engagement for exact domain fit: IRT, QP release, cold chain, forecasting, packaging, regulatory affairs. No generalists filling seats.',
+    body: 'Consultants join per engagement for exact domain fit: IRT, CDMO oversight, cold chain, forecasting, packaging, regulatory affairs. No generalists filling seats.',
   },
   {
     title: 'Remote-first and global',
@@ -100,7 +100,7 @@ export const network = [
 export const coverage = [
   {
     title: 'EU',
-    body: 'EMA, HPRA and national competent authorities. Clinical supply hubs in Ireland, Germany and the Netherlands. QP-led batch release and QPPV networks.',
+    body: 'EMA, HPRA and national competent authorities. Clinical supply hubs in Ireland, Germany and the Netherlands.',
   },
   {
     title: 'US',
