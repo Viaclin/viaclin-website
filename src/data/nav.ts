@@ -25,6 +25,7 @@ export const services: NavLink[] = [
 // The header menu. Contact has no entry here: the header's "Start a Conversation" button goes to the same page.
 export const primary: NavLink[] = [
   { title: 'SCM Training', href: '/scm-training' },
+  { title: 'Films', href: '/films' },
   { title: 'Our Team', href: '/our-team' },
 ];
 
@@ -32,6 +33,7 @@ export const primary: NavLink[] = [
 export const company: NavLink[] = [
   { title: 'Our Team', href: '/our-team' },
   { title: 'SCM Training', href: '/scm-training' },
+  { title: 'Films', href: '/films' },
   { title: 'Contact', href: '/contact' },
   { title: 'Search', href: '/search' },
 ];
