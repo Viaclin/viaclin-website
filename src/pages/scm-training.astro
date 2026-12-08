@@ -1,0 +1,221 @@
+---
+// SCM Training: 12 free supply chain courses that Viaclin offers to its clients and prospective clients,
+// delivered on the AI Upskill platform. December 2026. Course data lives in src/data/training.ts.
+import Base from '../layouts/Base.astro';
+import PageHero from '../components/PageHero.astro';
+import Section from '../components/Section.astro';
+import Blocks from '../components/Blocks.astro';
+import Steps from '../components/Steps.astro';
+import ContactBand from '../components/ContactBand.astro';
+import { site } from '../data/site';
+import { courses } from '../data/training';
+
+const path = '/scm-training';
+const pageName = 'SCM Training';
+const description =
+  'Twelve free supply chain courses for life sciences teams, from clinical trial supply to launch, trade and AI. Short lessons, a certificate and a working template.';
+
+const format = [
+  {
+    title: 'Short lessons',
+    body: 'Six lessons of about 15 minutes in each course: a short film, a task on a real supply document, and questions after every stage.',
+  },
+  {
+    title: 'Built on real work',
+    body: 'Every course follows one biotech from first clinical batch to launch, so each lesson works on the forecasts, bid grids and shipping files your team sees every week.',
+  },
+  {
+    title: 'A template to keep',
+    body: 'Each course ends with a Viaclin working template your team fills in during the lessons and keeps for use at work.',
+  },
+  {
+    title: 'A certificate',
+    body: 'Pass the course review at 80% and receive a certificate. Your training lead can receive a completion report for the team.',
+  },
+];
+
+const access = [
+  {
+    title: 'Ask for access',
+    body: 'Tell us which courses suit your team. Access is free for Viaclin clients and for life sciences companies we are in contact with.',
+  },
+  {
+    title: 'We set up your group',
+    body: 'We open a private group for your team on the AI Upskill platform, with the courses you chose, and send each learner an invitation.',
+  },
+  {
+    title: 'Learn at your own pace',
+    body: 'Learners work on a laptop or a phone. Progress is saved, and each learner has 60 days from first sign-in.',
+  },
+  {
+    title: 'Talk it through',
+    body: 'Finish a course and book a short call with a Viaclin consultant to review the template your team completed.',
+  },
+];
+
+const schema = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'ItemList',
+    '@id': `${site.url}${path}#courses`,
+    name: 'Viaclin SCM training courses',
+    itemListElement: courses.map((course, index) => ({
+      '@type': 'ListItem',
+      position: index + 1,
+      item: {
+        '@type': 'Course',
+        name: course.title,
+        description: course.outcomes.join('. '),
+        inLanguage: 'en',
+        isAccessibleForFree: true,
+        provider: { '@id': `${site.url}/#organisation` },
+      },
+    })),
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'BreadcrumbList',
+    itemListElement: [
+      { '@type': 'ListItem', position: 1, name: 'Home', item: `${site.url}/` },
+      { '@type': 'ListItem', position: 2, name: pageName, item: `${site.url}${path}` },
+    ],
+  },
+];
+---
+
+<Base title="SCM Training: Viaclin" description={description} path={path} schema={schema}>
+  <PageHero
+    title={pageName}
+    lead="Twelve free supply chain courses for life sciences teams, from the first clinical batch to commercial launch. Short lessons, practical tasks, a certificate and a working template for every course."
+    eyebrow="Free training"
+    crumbs={[{ title: pageName }]}
+    cta={{ label: 'Ask for access', topic: 'scm-training' }}
+    video="warehouse"
+  />
+
+  <Section
+    id="format"
+    eyebrow="How it works"
+    title="Practical training your team can use on Monday"
+    intro="Written by the consultants who run these programmes for sponsors. Each lesson teaches a decision, then asks your team to make it."
+  >
+    <Blocks items={format} cols={4} />
+  </Section>
+
+  <Section
+    id="courses"
+    tone="mist"
+    eyebrow="Curriculum"
+    title="Twelve courses, one supply chain"
+    intro="Take the whole programme or the courses that fit each role. Every course is in English and runs on the AI Upskill platform."
+  >
+    <ol class="courses">
+      {courses.map((course, index) => (
+        <li class="course" data-reveal style={`--d:${(index % 3) * 90}ms`}>
+          <p class="course__number">Course {index + 1}</p>
+          <h3 class="course__title">{course.title}</h3>
+          <p class="course__audience">{course.audience}</p>
+          <details class="course__more">
+            <summary>Lessons and outcomes</summary>
+            <ol class="course__lessons">
+              {course.lessons.map((lesson) => <li>{lesson}</li>)}
+            </ol>
+            <ul class="course__outcomes">
+              {course.outcomes.map((outcome) => <li>{outcome}</li>)}
+            </ul>
+          </details>
+          <p class="course__template"><span>Template:</span> {course.template}</p>
+        </li>
+      ))}
+    </ol>
+  </Section>
+
+  <section class="section" id="access" aria-labelledby="access-title">
+    <div class="container access-split">
+      <div data-reveal>
+        <p class="eyebrow">Access</p>
+        <h2 id="access-title">Free for our clients and the teams we work with</h2>
+        <p class="lead">There is no charge and no commitment. We ask for your team size and the courses you want, then set up your group.</p>
+        <a class="btn btn--primary js-convo" href="/contact?topic=scm-training" data-topic="scm-training" data-track="cta_click" data-track-place="training">Ask for access</a>
+      </div>
+      <Steps items={access} />
+    </div>
+  </section>
+
+  <ContactBand />
+</Base>
+
+<style>
+  .courses {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: clamp(16px, 2vw, 24px);
+    align-items: start;
+  }
+  .course {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    padding: clamp(20px, 2.4vw, 28px);
+    border-radius: var(--radius-lg);
+    background: var(--bg-raised);
+    border: 1px solid var(--line);
+  }
+  .course__number {
+    margin: 0;
+    font-size: 0.85rem;
+    font-weight: 600;
+    color: var(--accent);
+  }
+  .course__title {
+    margin: 0;
+    font-size: 1.15rem;
+  }
+  .course__audience {
+    margin: 0;
+    color: var(--fg-2);
+  }
+  .course__more summary {
+    cursor: pointer;
+    font-weight: 600;
+  }
+  .course__lessons,
+  .course__outcomes {
+    margin: 12px 0 0;
+    padding-left: 1.2em;
+  }
+  .course__outcomes {
+    color: var(--fg-2);
+  }
+  .course__template {
+    margin: auto 0 0;
+    padding-top: 8px;
+    font-size: 0.95rem;
+  }
+  .course__template span {
+    font-weight: 600;
+  }
+  .access-split {
+    display: grid;
+    grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr);
+    gap: clamp(32px, 6vw, 88px);
+    align-items: start;
+  }
+  .access-split .btn {
+    margin-top: 16px;
+  }
+  @media (max-width: 960px) {
+    .courses {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+  @media (max-width: 720px) {
+    .courses,
+    .access-split {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>
