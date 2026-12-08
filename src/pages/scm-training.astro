@@ -13,7 +13,7 @@ import { courses } from '../data/training';
 const path = '/scm-training';
 const pageName = 'SCM Training';
 const description =
-  'Twelve free supply chain courses for life sciences teams, from clinical trial supply to launch, trade and AI. Short lessons, a certificate and a working template.';
+  'Twelve free supply chain courses for life sciences teams, from clinical trial supply to launch, trade and AI. Contact Viaclin for access. No commitment, no obligations.';
 
 const format = [
   {
@@ -37,7 +37,7 @@ const format = [
 const access = [
   {
     title: 'Ask for access',
-    body: 'Tell us which courses suit your team. Access is free for Viaclin clients and for life sciences companies we are in contact with.',
+    body: 'Contact Viaclin and tell us which courses suit your team. Access is free, with no commitment and no obligations.',
   },
   {
     title: 'We set up your group',
@@ -86,7 +86,7 @@ const schema = [
 <Base title="SCM Training: Viaclin" description={description} path={path} schema={schema}>
   <PageHero
     title={pageName}
-    lead="Twelve free supply chain courses for life sciences teams, from the first clinical batch to commercial launch. Short lessons, practical tasks, a certificate and a working template for every course."
+    lead="Twelve free supply chain courses for life sciences teams, from the first clinical batch to commercial launch. Contact Viaclin for access. No commitment, no obligations."
     eyebrow="Free training"
     crumbs={[{ title: pageName }]}
     cta={{ label: 'Ask for access', topic: 'scm-training' }}
@@ -107,12 +107,12 @@ const schema = [
     tone="mist"
     eyebrow="Curriculum"
     title="Twelve courses, one supply chain"
-    intro="Take the whole programme or the courses that fit each role. Every course is in English and runs on the AI Upskill platform."
+    intro="Every course is free. Take the whole programme or the courses that fit each role. Each one is in English and runs on the AI Upskill platform."
   >
     <ol class="courses">
       {courses.map((course, index) => (
         <li class="course" data-reveal style={`--d:${(index % 3) * 90}ms`}>
-          <p class="course__number">Course {index + 1}</p>
+          <p class="course__number">Course {index + 1} <span class="course__free">Free</span></p>
           <h3 class="course__title">{course.title}</h3>
           <p class="course__audience">{course.audience}</p>
           <details class="course__more">
@@ -134,8 +134,8 @@ const schema = [
     <div class="container access-split">
       <div data-reveal>
         <p class="eyebrow">Access</p>
-        <h2 id="access-title">Free for our clients and the teams we work with</h2>
-        <p class="lead">There is no charge and no commitment. We ask for your team size and the courses you want, then set up your group.</p>
+        <h2 id="access-title">Free. No commitment, no obligations.</h2>
+        <p class="lead">Contact Viaclin for access. There is no charge, no commitment and no obligation. Tell us your team size and the courses you want, and we set up your group.</p>
         <a class="btn btn--primary js-convo" href="/contact?topic=scm-training" data-topic="scm-training" data-track="cta_click" data-track-place="training">Ask for access</a>
       </div>
       <Steps items={access} />
@@ -169,6 +169,15 @@ const schema = [
     font-size: 0.85rem;
     font-weight: 600;
     color: var(--accent);
+  }
+  .course__free {
+    margin-left: 8px;
+    padding: 2px 10px;
+    border-radius: 999px;
+    border: 1px solid currentColor;
+    font-size: 0.75rem;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
   }
   .course__title {
     margin: 0;

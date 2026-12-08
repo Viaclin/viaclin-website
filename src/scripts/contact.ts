@@ -6,6 +6,7 @@ import { getUtm } from './utm';
 
 const CLOSE_OUT_MESSAGE = 'I would like to discuss the nine-step close-out.';
 const TRAINING_MESSAGE = 'I would like free access to the Viaclin SCM training courses for my team.';
+const FILMS_MESSAGE = 'I would like to know more about the free Viaclin films.';
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 
 type Field = HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement;
@@ -48,6 +49,10 @@ function applyTopic(root: HTMLElement, topic: string | undefined | null): void {
   const message = root.querySelector<HTMLTextAreaElement>('textarea[name="message"]');
   if (topic === 'scm-training') {
     if (message && !message.value) message.value = TRAINING_MESSAGE;
+    return;
+  }
+  if (topic === 'films') {
+    if (message && !message.value) message.value = FILMS_MESSAGE;
     return;
   }
   if (topic !== 'close-out') return;

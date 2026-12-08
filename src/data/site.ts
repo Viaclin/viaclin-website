@@ -7,7 +7,7 @@ export const site = {
   vat: 'IE4754731LH',
   croNumber: '820040',
   registeredOffice: 'Fenero, Block D, Tyrrelstown Plaza, Dublin 15, D15 K4PY, Ireland',
-  linkedin: '',
+  linkedin: 'https://www.linkedin.com/company/viaclin',
   country: 'Ireland',
   descriptor: 'Life Science Consultancy',
   strapline: 'We push the project.',
