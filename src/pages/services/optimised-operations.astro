@@ -10,8 +10,13 @@ import Section from '../../components/Section.astro';
 import Blocks from '../../components/Blocks.astro';
 import Steps from '../../components/Steps.astro';
 import VideoBand from '../../components/VideoBand.astro';
+import Faq from '../../components/Faq.astro';
+import FirstStep from '../../components/FirstStep.astro';
+import CaseStudies from '../../components/CaseStudies.astro';
 import ContactBand from '../../components/ContactBand.astro';
 import { site } from '../../data/site';
+import { engagement } from '../../data/engagement';
+import { operationsFaqs, faqSchema } from '../../data/faqs';
 
 const path = '/services/optimised-operations';
 const pageName = 'Optimised Operations';
@@ -139,6 +144,7 @@ const schema = [
     provider: { '@id': `${site.url}/#organisation` },
     areaServed: ['IE', 'EU', 'US', 'GB'],
   },
+  faqSchema(operationsFaqs, `${site.url}${path}`),
   {
     '@context': 'https://schema.org',
     '@type': 'BreadcrumbList',
@@ -298,6 +304,20 @@ const schema = [
       </div>
     </div>
   </section>
+
+  <!-- ways to engage -->
+  <Section id="ways-to-engage" eyebrow="Engagement" title="Your needs, our services">
+    <Blocks items={engagement} cols={4} />
+  </Section>
+
+  <!-- case studies: nothing renders until src/data/casestudies.ts holds an approved entry -->
+  <CaseStudies service="optimised-operations" tone="mist" />
+
+  <!-- questions -->
+  <Faq items={operationsFaqs} tone="mist" />
+
+  <!-- how it starts -->
+  <FirstStep place="optimised-operations" />
 
   <ContactBand />
 </Base>

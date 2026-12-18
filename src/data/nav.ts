@@ -38,6 +38,13 @@ export const company: NavLink[] = [
   { title: 'Search', href: '/search' },
 ];
 
+// Expertise pages, listed under the services in the footer. Titles and addresses mirror src/data/expertise.ts.
+export const expertiseLinks: NavLink[] = [
+  { title: 'Biotech supply chain', href: '/expertise/biotech-supply-chain-consultants' },
+  { title: 'Clinical trial supply', href: '/expertise/clinical-trial-supply-consultancy' },
+  { title: 'CDMO selection', href: '/expertise/cdmo-selection' },
+];
+
 export const legal: NavLink[] = [
   { title: 'Privacy notice', href: '/privacy' },
   { title: 'Terms of use', href: '/terms' },

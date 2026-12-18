@@ -16,8 +16,13 @@ import LogoMarquee from '../components/LogoMarquee.astro';
 import ContactBand from '../components/ContactBand.astro';
 import Rotor from '../components/Rotor.astro';
 import FilmPlayer from '../components/FilmPlayer.astro';
+import FirstStep from '../components/FirstStep.astro';
+import CaseStudies from '../components/CaseStudies.astro';
 import Icon from '../components/Icon.astro';
 import { site } from '../data/site';
+import { engagement } from '../data/engagement';
+import { films } from '../data/films';
+import { courses } from '../data/training';
 import { videos } from '../data/videos';
 import {
   serviceCards, consultancyPoints, projectPoints, evolutionCards, method, principles, network, coverage,
@@ -207,6 +212,33 @@ const emptyPixel = 'data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALA
     </div>
   </section>
 
+  <!-- ways to engage, with the first step beneath -->
+  <Section id="engage" tone="mist" eyebrow="Engagement" title="Your needs, our services" intro="Four ways to bring Viaclin in. Each one puts a senior lead in charge of the result.">
+    <Blocks items={engagement} cols={4} />
+    <FirstStep embed place="home-first-step" />
+  </Section>
+
+  <!-- free to use: the films and the courses -->
+  <Section id="free" eyebrow="Free to use" title="Films and courses for your team" intro="Written by the consultants who do the work. No charge, no commitment and no obligations.">
+    <Blocks
+      items={[
+        {
+          title: `${films.length} three minute films`,
+          body: 'One supply decision per film, from the first clinical batch to launch, trade, quality and AI. Each film has a transcript.',
+          href: '/films',
+          linkLabel: 'Watch the films',
+        },
+        {
+          title: `${courses.length} free courses`,
+          body: 'Six short lessons in each course, a certificate and a working template your team keeps. Contact Viaclin for access.',
+          href: '/scm-training',
+          linkLabel: 'See SCM Training',
+        },
+      ]}
+      cols={2}
+    />
+  </Section>
+
   <!-- film 5: warehouse. Coverage -->
   <VideoBand video="warehouse" id="coverage" height="mid" labelledby="coverage-title">
     <div class="band-head" data-reveal>
@@ -215,6 +247,9 @@ const emptyPixel = 'data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALA
     </div>
     <Blocks items={coverage} cols={3} glass />
   </VideoBand>
+
+  <!-- case studies: nothing renders until src/data/casestudies.ts holds an approved entry -->
+  <CaseStudies tone="mist" />
 
   <!-- consultant experience -->
   <LogoMarquee />

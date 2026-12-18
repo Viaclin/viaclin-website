@@ -6,8 +6,10 @@ import PageHero from '../components/PageHero.astro';
 import Section from '../components/Section.astro';
 import Blocks from '../components/Blocks.astro';
 import Steps from '../components/Steps.astro';
+import TemplateDownload from '../components/TemplateDownload.astro';
 import ContactBand from '../components/ContactBand.astro';
 import { site } from '../data/site';
+import { rfpTemplate } from '../data/downloads';
 import { courses } from '../data/training';
 
 const path = '/scm-training';
@@ -130,7 +132,10 @@ const schema = [
     </ol>
   </Section>
 
-  <section class="section" id="access" aria-labelledby="access-title">
+  <!-- a sample of the templates: the workbook from course 5, free to download -->
+  <TemplateDownload item={rfpTemplate} id="sample-template" />
+
+  <section class="section section--mist" id="access" aria-labelledby="access-title">
     <div class="container access-split">
       <div data-reveal>
         <p class="eyebrow">Access</p>
@@ -213,8 +218,11 @@ const schema = [
     gap: clamp(32px, 6vw, 88px);
     align-items: start;
   }
+  .access-split > div > * + * {
+    margin-top: var(--space-4);
+  }
   .access-split .btn {
-    margin-top: 16px;
+    margin-top: var(--space-5);
   }
   @media (max-width: 960px) {
     .courses {

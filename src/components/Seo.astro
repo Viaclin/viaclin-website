@@ -42,7 +42,7 @@ const organisation: Record<string, unknown> = {
     addressCountry: 'IE',
     ...(site.registeredOffice ? { streetAddress: site.registeredOffice } : {}),
   },
-  ...(site.linkedin ? { sameAs: [site.linkedin] } : {}),
+  ...(site.linkedin || site.youtube ? { sameAs: [site.linkedin, site.youtube].filter(Boolean) } : {}),
 };
 
 const website = {

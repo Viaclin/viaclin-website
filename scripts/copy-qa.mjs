@@ -67,7 +67,12 @@ const JARGON = [
 // Check 3. Phrases that contain a jargon stem and are allowed. They are blanked before the check runs.
 //   'navigator' is the browser API name and turns up in comments about the clipboard and the network.
 //   'end-to-end bespoke solutions' is the owner's own line for the Supply Chain Consultancy hero.
-const JARGON_ALLOW = ['navigator', 'end-to-end bespoke solutions'];
+//   'shipping solutions', 'than the journey' and 'journey time' are spoken in film 16 (Distribution under GDP and
+//   the Cold Chain) and mean a shipper and a shipment's trip. src/data/transcripts.ts records the narration as
+//   spoken, so the words stay until the film is recorded again.
+const JARGON_ALLOW = [
+  'navigator', 'end-to-end bespoke solutions', 'shipping solutions', 'than the journey', 'journey time',
+];
 
 // Check 4. American spellings. Warnings, never failures.
 const AMERICAN = [

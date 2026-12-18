@@ -1,0 +1,99 @@
+---
+// Case study cards. Pass `service` to show the studies for one service area; leave it out to show them all.
+// The section renders nothing while src/data/casestudies.ts holds no approved entry for it.
+import { published, serviceNames, type ServiceKey } from '../data/casestudies';
+
+interface Props {
+  service?: ServiceKey;
+  id?: string;
+  tone?: 'white' | 'mist';
+  title?: string;
+  /** The most cards to show. */
+  limit?: number;
+}
+
+const { service, id = 'case-studies', tone = 'white', title = 'Work we have delivered', limit = 3 } = Astro.props;
+const studies = published.filter((study) => !service || study.service === service).slice(0, limit);
+const headingId = `${id}-title`;
+---
+
+{studies.length > 0 && (
+  <section class:list={['section', tone === 'mist' && 'section--mist']} id={id} aria-labelledby={headingId}>
+    <div class="container">
+      <div class="section-head" data-reveal>
+        <p class="eyebrow">Case studies</p>
+        <h2 id={headingId}>{title}</h2>
+      </div>
+      <div class:list={['grid', `grid--${Math.min(Math.max(studies.length, 2), 3)}`]}>
+        {studies.map((study, index) => (
+          <article class="card study" data-reveal style={`--d:${index * 90}ms`}>
+            <p class="study__meta">{study.client}, {study.stage}</p>
+            {study.figure && (
+              <p class="study__figure">
+                <strong>{study.figure.value}</strong>
+                <span>{study.figure.label}</span>
+              </p>
+            )}
+            <h3 class="study__title">{study.title}</h3>
+            <p class="study__situation">{study.situation}</p>
+            <a class="text-link" href={`/work/${study.slug}`}>
+              Read the case study<span class="sr-only">: {study.title}</span>
+            </a>
+            {!service && <p class="study__service small">{serviceNames[study.service]}</p>}
+          </article>
+        ))}
+      </div>
+    </div>
+  </section>
+)}
+
+<style>
+  .study {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: var(--space-3);
+  }
+
+  .study__meta {
+    font-size: var(--text-sm);
+    font-weight: 600;
+    color: var(--link);
+  }
+
+  .study__figure {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+  }
+
+  .study__figure strong {
+    font-size: var(--text-2xl);
+    line-height: var(--leading-heading);
+    letter-spacing: var(--tracking-heading);
+    color: var(--fg);
+  }
+
+  .study__figure span {
+    font-size: var(--text-sm);
+    color: var(--fg-2);
+  }
+
+  .study__title {
+    font-size: var(--text-xl);
+    font-weight: 600;
+    line-height: 1.25;
+  }
+
+  .study__situation {
+    color: var(--fg-2);
+  }
+
+  .study .text-link {
+    margin-top: auto;
+  }
+
+  .study__service {
+    color: var(--fg-3);
+  }
+</style>

@@ -1,0 +1,105 @@
+---
+// "How it starts": the thirty-minute call that opens every engagement, with the way to ask for one.
+// The booking button shows once site.booking holds the address of a public booking page; until then the
+// section offers the contact form alone.
+import { site } from '../data/site';
+import { firstStep } from '../data/engagement';
+
+interface Props {
+  id?: string;
+  tone?: 'white' | 'mist';
+  /** Where the buttons sit, for the cta_click event. */
+  place?: string;
+  /** Render the heading, the paragraph and the buttons alone, for use inside another section. */
+  embed?: boolean;
+}
+
+const { id = 'how-it-starts', tone = 'white', place = 'first-step', embed = false } = Astro.props;
+const headingId = `${id}-title`;
+---
+
+{embed ? (
+  <div class="start start--embed" id={id} data-reveal>
+    <h3 id={headingId}>How it starts</h3>
+    <p class="start__lead">{firstStep}</p>
+    <div class="actions start__actions">
+      <a class="btn btn--primary js-convo" href="/contact" data-track="cta_click" data-track-place={place}>Start a Conversation</a>
+      {site.booking && (
+        <a class="btn btn--secondary" href={site.booking} rel="noopener noreferrer" target="_blank" data-track="cta_click" data-track-place={`${place}-booking`}>
+          Book a thirty-minute call<span class="sr-only"> (opens in a new tab)</span>
+        </a>
+      )}
+    </div>
+  </div>
+) : (
+  <section class:list={['section', tone === 'mist' && 'section--mist']} id={id} aria-labelledby={headingId}>
+    <div class="container">
+      <div class="section-head start" data-reveal>
+        <p class="eyebrow">First step</p>
+        <h2 id={headingId}>How it starts</h2>
+        <p class="lead start__lead">{firstStep}</p>
+        <div class="actions start__actions">
+          <a class="btn btn--primary js-convo" href="/contact" data-track="cta_click" data-track-place={place}>Start a Conversation</a>
+          {site.booking && (
+            <a class="btn btn--secondary" href={site.booking} rel="noopener noreferrer" target="_blank" data-track="cta_click" data-track-place={`${place}-booking`}>
+              Book a thirty-minute call<span class="sr-only"> (opens in a new tab)</span>
+            </a>
+          )}
+        </div>
+      </div>
+    </div>
+  </section>
+)}
+
+<style>
+  /* the heading, one paragraph and the buttons, so no space is held for a grid below */
+  .start {
+    margin-bottom: 0;
+  }
+
+  .start__lead {
+    max-width: 52ch;
+  }
+
+  .start__actions {
+    margin-top: var(--space-6);
+  }
+
+  /* inside another section: a rule above, the heading beside the paragraph on wide screens */
+  .start--embed {
+    display: grid;
+    grid-template-columns: minmax(0, 0.5fr) minmax(0, 1.5fr);
+    gap: var(--space-4) clamp(32px, 6vw, 88px);
+    margin-top: clamp(36px, 5vw, 64px);
+    padding-top: clamp(28px, 4vw, 44px);
+    border-top: 1px solid var(--rule);
+  }
+
+  .start--embed h3 {
+    font-size: var(--text-xl);
+    font-weight: 600;
+    line-height: 1.25;
+  }
+
+  .start--embed .start__lead {
+    max-width: 62ch;
+    font-size: var(--text-lg);
+    line-height: 1.5;
+    color: var(--fg-2);
+  }
+
+  .start--embed .start__actions {
+    grid-column: 2;
+    margin-top: var(--space-2);
+  }
+
+  @media (max-width: 900px) {
+    .start--embed {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    .start--embed .start__actions {
+      grid-column: 1;
+    }
+  }
+</style>

@@ -7,8 +7,12 @@ import PageHero from '../../components/PageHero.astro';
 import Section from '../../components/Section.astro';
 import Blocks from '../../components/Blocks.astro';
 import Steps from '../../components/Steps.astro';
+import Faq from '../../components/Faq.astro';
+import FirstStep from '../../components/FirstStep.astro';
+import CaseStudies from '../../components/CaseStudies.astro';
 import ContactBand from '../../components/ContactBand.astro';
 import { site } from '../../data/site';
+import { projectFaqs, faqSchema } from '../../data/faqs';
 
 const path = '/services/project-management';
 const pageName = 'Project Management';
@@ -83,6 +87,7 @@ const schema = [
     areaServed: ['IE', 'EU', 'US', 'GB'],
     provider: { '@id': `${site.url}/#organisation` },
   },
+  faqSchema(projectFaqs, `${site.url}${path}`),
   {
     '@context': 'https://schema.org',
     '@type': 'BreadcrumbList',
@@ -137,6 +142,15 @@ const schema = [
   >
     <Blocks items={engage} cols={3} />
   </Section>
+
+  <!-- case studies: nothing renders until src/data/casestudies.ts holds an approved entry -->
+  <CaseStudies service="project-management" />
+
+  <!-- questions -->
+  <Faq items={projectFaqs} />
+
+  <!-- how it starts -->
+  <FirstStep tone="mist" place="project-management" />
 
   <ContactBand />
 </Base>

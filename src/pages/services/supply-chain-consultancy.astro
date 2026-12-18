@@ -7,8 +7,14 @@ import PageHero from '../../components/PageHero.astro';
 import Section from '../../components/Section.astro';
 import Blocks from '../../components/Blocks.astro';
 import ArcDiagram from '../../components/ArcDiagram.astro';
+import Faq from '../../components/Faq.astro';
+import FirstStep from '../../components/FirstStep.astro';
+import CaseStudies from '../../components/CaseStudies.astro';
 import ContactBand from '../../components/ContactBand.astro';
 import { site } from '../../data/site';
+import { engagement } from '../../data/engagement';
+import { consultancyFaqs, faqSchema } from '../../data/faqs';
+import { expertise } from '../../data/expertise';
 
 const path = '/services/supply-chain-consultancy';
 const pageName = 'Supply Chain Consultancy';
@@ -84,25 +90,6 @@ const strategy = [
   },
 ];
 
-const engage = [
-  {
-    title: 'Embedded',
-    body: 'A senior operator inside your team for a defined scope and period, executing in your systems and your meetings.',
-  },
-  {
-    title: 'Fractional',
-    body: 'Senior capacity for a set number of days each month, for programmes that need a steady hand rather than a full-time hire.',
-  },
-  {
-    title: 'Projectised',
-    body: 'A defined project with a charter, a plan and an end date, driven to completion by a Viaclin lead.',
-  },
-  {
-    title: 'Ad hoc consulting',
-    body: 'A precise answer when you need one: a question resolved, a document reviewed or a strategic decision supported, without a retainer.',
-  },
-];
-
 const schema = [
   {
     '@context': 'https://schema.org',
@@ -115,6 +102,7 @@ const schema = [
     areaServed: ['IE', 'EU', 'US', 'GB'],
     provider: { '@id': `${site.url}/#organisation` },
   },
+  faqSchema(consultancyFaqs, `${site.url}${path}`),
   {
     '@context': 'https://schema.org',
     '@type': 'BreadcrumbList',
@@ -166,23 +154,25 @@ const schema = [
 
   <!-- ways to engage -->
   <Section id="ways-to-engage" tone="mist" eyebrow="Engagement" title="Your needs, our services">
-    <div class="rows"><Blocks items={engage} cols={2} /></div>
+    <div class="rows"><Blocks items={engagement} cols={2} /></div>
   </Section>
 
+  <!-- case studies: nothing renders until src/data/casestudies.ts holds an approved entry -->
+  <CaseStudies service="supply-chain-consultancy" />
+
+  <!-- expertise: the pages that go deeper on one part of the service -->
+  <Section id="expertise" eyebrow="Expertise" title="Go deeper on one part of the service">
+    <Blocks
+      items={expertise.map((page) => ({ title: page.title, body: page.description, href: `/expertise/${page.slug}`, linkLabel: 'Read more' }))}
+      cols={3}
+    />
+  </Section>
+
+  <!-- questions -->
+  <Faq items={consultancyFaqs} tone="mist" />
+
   <!-- how it starts -->
-  <section class="section" id="how-it-starts" aria-labelledby="how-it-starts-title">
-    <div class="container">
-      <div class="section-head start" data-reveal>
-        <p class="eyebrow">First step</p>
-        <h2 id="how-it-starts-title">How it starts</h2>
-        <p class="lead start__lead">
-          A thirty-minute call. We ask about the programme, the phase, the systems and the deadline. If we are the
-          right team, a written proposal follows: scope, network specialists, timeline and fee. If we are not, we say
-          so and point you to someone who is. A named lead, a plan with owners and dates, and delivery we answer for.
-        </p>
-      </div>
-    </div>
-  </section>
+  <FirstStep place="supply-chain-consultancy" />
 
   <ContactBand />
 </Base>
@@ -191,14 +181,5 @@ const schema = [
   /* block grids that run to several rows, stacked on a phone or two by two: open the rows up so each rule reads as a new start */
   .rows :global(.grid) {
     row-gap: clamp(36px, 4.4vw, 56px);
-  }
-
-  /* the last section before the band: the heading and one paragraph, so no space is held for a grid below */
-  .start {
-    margin-bottom: 0;
-  }
-
-  .start__lead {
-    max-width: 52ch;
   }
 </style>

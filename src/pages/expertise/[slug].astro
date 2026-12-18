@@ -1,0 +1,239 @@
+---
+// Expertise pages, at /expertise/<slug>. The copy for each lives in src/data/expertise.ts.
+// Each page gathers the work, the free films, the free course and, where there is one, a free template.
+import Base from '../../layouts/Base.astro';
+import PageHero from '../../components/PageHero.astro';
+import Section from '../../components/Section.astro';
+import Blocks from '../../components/Blocks.astro';
+import Faq from '../../components/Faq.astro';
+import FirstStep from '../../components/FirstStep.astro';
+import TemplateDownload from '../../components/TemplateDownload.astro';
+import CaseStudies from '../../components/CaseStudies.astro';
+import ContactBand from '../../components/ContactBand.astro';
+import { site } from '../../data/site';
+import { expertise, type Expertise } from '../../data/expertise';
+import { films as allFilms, filmLabel } from '../../data/films';
+import { courses as allCourses } from '../../data/training';
+import { serviceNames } from '../../data/casestudies';
+import { rfpTemplate } from '../../data/downloads';
+import { faqSchema } from '../../data/faqs';
+
+export function getStaticPaths() {
+  return expertise.map((page) => ({ params: { slug: page.slug }, props: { page } }));
+}
+
+interface Props {
+  page: Expertise;
+}
+
+const { page } = Astro.props;
+const path = `/expertise/${page.slug}`;
+const pageUrl = `${site.url}${path}`;
+const films = page.films.map((number) => allFilms.find((film) => film.number === number)).filter((film) => film !== undefined);
+const courses = page.courses.map((number) => ({ number, ...allCourses[number - 1] }));
+const serviceName = serviceNames[page.service];
+const serviceHref = `/services/${page.service}`;
+const others = expertise.filter((other) => other.slug !== page.slug);
+
+const schema = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'Service',
+    '@id': `${pageUrl}#service`,
+    name: page.title,
+    description: page.description,
+    serviceType: page.serviceType,
+    url: pageUrl,
+    areaServed: ['IE', 'EU', 'US', 'GB'],
+    provider: { '@id': `${site.url}/#organisation` },
+  },
+  faqSchema(page.faqs, pageUrl),
+  {
+    '@context': 'https://schema.org',
+    '@type': 'BreadcrumbList',
+    itemListElement: [
+      { '@type': 'ListItem', position: 1, name: 'Home', item: `${site.url}/` },
+      { '@type': 'ListItem', position: 2, name: serviceName, item: `${site.url}${serviceHref}` },
+      { '@type': 'ListItem', position: 3, name: page.title, item: pageUrl },
+    ],
+  },
+];
+---
+
+<Base title={page.metaTitle} description={page.description} path={path} schema={schema}>
+  <PageHero
+    title={page.title}
+    lead={page.lead}
+    eyebrow="Expertise"
+    crumbs={[{ title: serviceName, href: serviceHref }, { title: page.navTitle }]}
+    cta={{ label: 'Start a Conversation' }}
+    video={page.video}
+  />
+
+  <Section id="when" eyebrow="The moment" title={page.situationsTitle}>
+    <Blocks items={page.situations} cols={3} />
+  </Section>
+
+  <Section id="work" tone="mist" eyebrow="The work" title={page.workTitle} intro={page.workIntro}>
+    <div class="rows"><Blocks items={page.work} cols={3} /></div>
+    <p class="after-grid" data-reveal>
+      <a class="text-link" href={serviceHref}>See the whole service<span class="sr-only">: {serviceName}</span></a>
+    </p>
+  </Section>
+
+  <CaseStudies service={page.service} />
+
+  {page.template && <TemplateDownload item={rfpTemplate} />}
+
+  <section class:list={['section', page.template && 'section--mist']} id="learn" aria-labelledby="learn-title">
+    <div class="container">
+      <div class="section-head" data-reveal>
+        <p class="eyebrow">Free to use</p>
+        <h2 id="learn-title">Learn it before you buy it</h2>
+        <p class="lead">Short films and full courses on this topic, written by the consultants who do the work. No charge, no commitment and no obligations.</p>
+      </div>
+      <div class="learn">
+        <div data-reveal>
+          <h3 class="learn__label">Three minute films</h3>
+          <ul class="learn__list" role="list">
+            {films.map((film) => (
+              <li>
+                <a href={`/film/${film.slug}`}>
+                  <span class="learn__number" aria-hidden="true">{filmLabel(film)}</span>
+                  <span>
+                    <strong>{film.title}</strong>
+                    <span class="learn__note">{film.summary}</span>
+                  </span>
+                </a>
+              </li>
+            ))}
+          </ul>
+          <p><a class="text-link" href="/films">See all {allFilms.length} films</a></p>
+        </div>
+        <div data-reveal style="--d:120ms">
+          <h3 class="learn__label">Free courses</h3>
+          <ul class="learn__list" role="list">
+            {courses.map((course) => (
+              <li>
+                <a href="/scm-training#courses">
+                  <span class="learn__number" aria-hidden="true">{String(course.number).padStart(2, '0')}</span>
+                  <span>
+                    <strong>{course.title}</strong>
+                    <span class="learn__note">Six lessons, a certificate and a template: {course.template}</span>
+                  </span>
+                </a>
+              </li>
+            ))}
+          </ul>
+          <p><a class="text-link" href="/scm-training">See all {allCourses.length} courses</a></p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <Faq items={page.faqs} tone={page.template ? 'white' : 'mist'} />
+
+  <FirstStep tone={page.template ? 'mist' : 'white'} place={`expertise-${page.slug}`} />
+
+  <section class="section section--tight related" aria-labelledby="related-title">
+    <div class="container">
+      <h2 class="related__title" id="related-title">More expertise</h2>
+      <ul class="related__list" role="list">
+        {others.map((other) => (
+          <li><a class="text-link" href={`/expertise/${other.slug}`}>{other.title}</a></li>
+        ))}
+      </ul>
+    </div>
+  </section>
+
+  <ContactBand />
+</Base>
+
+<style>
+  .rows :global(.grid) {
+    row-gap: clamp(36px, 4.4vw, 56px);
+  }
+
+  .after-grid {
+    margin-top: clamp(28px, 4vw, 44px);
+  }
+
+  .learn {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: clamp(32px, 6vw, 88px);
+    align-items: start;
+  }
+
+  .learn__label {
+    font-size: var(--text-xl);
+    font-weight: 600;
+    margin-bottom: var(--space-4);
+  }
+
+  .learn__list {
+    margin-bottom: var(--space-4);
+  }
+
+  .learn__list li {
+    border-top: 1px solid var(--rule);
+  }
+
+  .learn__list li:last-child {
+    border-bottom: 1px solid var(--rule);
+  }
+
+  .learn__list a {
+    display: flex;
+    gap: var(--space-4);
+    align-items: baseline;
+    padding: var(--space-4) 0;
+    color: var(--fg);
+    text-decoration: none;
+  }
+
+  .learn__list a:hover strong {
+    text-decoration: underline;
+    text-underline-offset: 4px;
+  }
+
+  .learn__list strong {
+    display: block;
+    font-weight: 600;
+  }
+
+  .learn__number {
+    flex: none;
+    width: 2ch;
+    font-weight: 700;
+    color: var(--link);
+  }
+
+  .learn__note {
+    display: block;
+    margin-top: 2px;
+    font-size: var(--text-sm);
+    color: var(--fg-2);
+  }
+
+  .related {
+    border-top: 1px solid var(--rule);
+  }
+
+  .related__title {
+    font-size: var(--text-xl);
+  }
+
+  .related__list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 var(--space-6);
+    margin-top: var(--space-3);
+  }
+
+  @media (max-width: 900px) {
+    .learn {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+</style>

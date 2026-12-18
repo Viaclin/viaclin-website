@@ -186,12 +186,12 @@ const signatureHtml = `<!doctype html>
 </head>
 <body style="margin:0;padding:32px 24px;background:${c.mist};font-family:${sans};color:${c.slate};">
 <h1 style="margin:0 0 8px 0;font-size:22px;line-height:28px;color:${c.navy};">Viaclin email signature</h1>
-<p style="margin:0 0 24px 0;max-width:560px;font-size:15px;line-height:23px;">Change the name and the role, select the signature inside the white panel, copy it, then paste it into the signature settings of your mail app. The logo loads from ${domain}.</p>
+<p style="margin:0 0 24px 0;max-width:560px;font-size:15px;line-height:23px;">Open this file in a browser, change the name and the role, select the signature inside the white panel, copy it, then paste it into the signature settings of your mail app. The logo loads from ${domain}.</p>
 <div style="display:inline-block;padding:28px 32px;background:${c.white};border:1px solid ${c.line};border-radius:10px;">
 <!-- signature starts -->
 <table role="presentation" cellpadding="0" cellspacing="0" border="0" style="border-collapse:collapse;font-family:${sans};color:${c.slate};">
   <tr>
-    <td valign="middle" bgcolor="${c.white}" style="padding:6px 20px 6px 0;background-color:${c.white};border-right:2px solid ${c.green};">
+    <td valign="middle" width="188" bgcolor="${c.white}" style="width:188px;padding:6px 20px 6px 0;background-color:${c.white};border-right:2px solid ${c.green};">
       <a href="${site.url}" style="text-decoration:none;"><img src="${site.url}/brand/logo/viaclin-lockup.png" width="168" height="35" alt="${site.name}" style="display:block;border:0;width:168px;height:35px;"></a>
     </td>
     <td valign="middle" style="padding:2px 0 2px 20px;">
@@ -202,7 +202,7 @@ const signatureHtml = `<!doctype html>
     </td>
   </tr>
   <tr>
-    <td colspan="2" style="padding:14px 0 0 0;font-size:11px;line-height:16px;color:${c.quiet};">${companyLine}</td>
+    <td colspan="2" style="padding:14px 0 0 0;width:440px;font-size:11px;line-height:16px;color:${c.quiet};">${companyLine}</td>
   </tr>
 </table>
 <!-- signature ends -->

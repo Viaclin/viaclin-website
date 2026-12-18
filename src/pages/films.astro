@@ -1,34 +1,31 @@
 ---
-// Films: 20 free three minute films on life science supply chains. Film data lives in src/data/films.ts.
+// Films: 25 free three minute films on life science supply chains. Film data lives in src/data/films.ts.
 // Hosting: YouTube, played through youtube-nocookie.com. Nothing loads from YouTube until a visitor
 // presses play, so the page stays light and sets no third party cookie on arrival.
+// Each film also has its own page with a transcript: /film/<slug>, built by src/pages/film/[slug].astro.
 import Base from '../layouts/Base.astro';
 import PageHero from '../components/PageHero.astro';
 import Section from '../components/Section.astro';
 import Blocks from '../components/Blocks.astro';
-import Icon from '../components/Icon.astro';
+import FilmTile from '../components/FilmTile.astro';
 import ContactBand from '../components/ContactBand.astro';
 import { site } from '../data/site';
 import { filmGroups, films } from '../data/films';
 
 const path = '/films';
 const pageName = 'Films';
+// The count in words, for headings. Add a word here when the series passes thirty.
+const words = ['Twenty', 'Twenty-one', 'Twenty-two', 'Twenty-three', 'Twenty-four', 'Twenty-five', 'Twenty-six', 'Twenty-seven', 'Twenty-eight', 'Twenty-nine', 'Thirty'];
+const count = words[films.length - 20] ?? String(films.length);
 const description =
-  'Twenty free three minute films on life science supply chains: risk, suppliers, forecasting, manufacturing, trade, quality and AI. No commitment, no obligations.';
+  `${count} free three minute films on life science supply chains, each with a transcript: risk, suppliers, forecasting, manufacturing, trade, quality and AI. No commitment, no obligations.`;
 
 const online = films.filter((film) => film.youtubeId).length;
-const numbered = (() => {
-  let n = 0;
-  return filmGroups.map((group) => ({
-    ...group,
-    films: group.films.map((film) => ({ ...film, number: ++n })),
-  }));
-})();
 
 const format = [
   { title: 'Three minutes each', body: 'One topic per film, short enough to watch between meetings and share with a colleague.' },
-  { title: 'Plain language', body: 'Every film explains one decision a supply team faces, with captions and no sales pitch.' },
-  { title: 'Free to watch', body: 'There is no charge, no commitment and no obligation. Watch one film or all twenty.' },
+  { title: 'Plain language', body: 'Every film explains one decision a supply team faces, with captions, a transcript and no sales pitch.' },
+  { title: 'Free to watch', body: `There is no charge, no commitment and no obligation. Watch one film or all ${count.toLowerCase()}.` },
 ];
 
 const schema = [
@@ -41,7 +38,7 @@ const schema = [
       '@type': 'ListItem',
       position: index + 1,
       name: film.title,
-      ...(film.youtubeId ? { url: `https://www.youtube.com/watch?v=${film.youtubeId}` } : {}),
+      url: `${site.url}/film/${film.slug}`,
     })),
   },
   {
@@ -58,14 +55,14 @@ const schema = [
 <Base title="Films: Viaclin" description={description} path={path} schema={schema}>
   <PageHero
     title={pageName}
-    lead="Twenty free films on life science supply chains, three minutes each. From the first clinical batch to launch, trade, quality and AI. No commitment, no obligations."
+    lead={`${count} free films on life science supply chains, three minutes each. From the first clinical batch to launch, trade, quality and AI. No commitment, no obligations.`}
     eyebrow="Free films"
     crumbs={[{ title: pageName }]}
     cta={{ label: 'Ask about the films', topic: 'films' }}
     video="labelling"
   />
 
-  <Section id="format" eyebrow="The series" title="Twenty short answers to supply questions">
+  <Section id="format" eyebrow="The series" title={`${count} short answers to supply questions`}>
     <Blocks items={format} cols={3} />
   </Section>
 
@@ -75,33 +72,22 @@ const schema = [
     eyebrow="Watch"
     title="The films"
     intro={online
-      ? 'Press play on any film. Films play from YouTube in privacy mode, and nothing loads from YouTube until you press play.'
+      ? 'Press play on any film, or open its page for the transcript. Films play from YouTube in privacy mode, and nothing loads from YouTube until you press play.'
       : 'The films go online here soon. Contact Viaclin and we will send you the films you want today, free.'}
   >
-    {numbered.map((group) => (
+    {filmGroups.map((group) => (
       <div class="film-group">
         <h3 class="film-group__name">{group.name}</h3>
         <ol class="film-list">
           {group.films.map((film) => (
             <li class="film-card" data-reveal>
-              {film.youtubeId ? (
-                <div class="film-card__screen" data-film={film.youtubeId} data-film-title={film.title}>
-                  <button class="film-card__play" type="button" aria-label={`Play film ${film.number}: ${film.title}`}>
-                    <span class="film-card__number" aria-hidden="true">{String(film.number).padStart(2, '0')}</span>
-                    <span class="film-card__icon"><Icon name="play" /></span>
-                    <span class="film-card__length" aria-hidden="true">3 min</span>
-                  </button>
-                </div>
-              ) : (
-                <div class="film-card__screen film-card__screen--soon">
-                  <span class="film-card__number" aria-hidden="true">{String(film.number).padStart(2, '0')}</span>
-                  <span class="film-card__soon">Online soon</span>
-                  <span class="film-card__length" aria-hidden="true">3 min</span>
-                </div>
-              )}
+              <FilmTile film={film} />
               <p class="film-card__meta">Film {film.number}, free</p>
-              <h4 class="film-card__title">{film.title}</h4>
+              <h4 class="film-card__title"><a href={`/film/${film.slug}`}>{film.title}</a></h4>
               <p class="film-card__summary">{film.summary}</p>
+              <p class="film-card__more">
+                <a class="text-link" href={`/film/${film.slug}`}>Transcript<span class="sr-only">: {film.title}</span></a>
+              </p>
             </li>
           ))}
         </ol>
@@ -123,14 +109,21 @@ const schema = [
           <a class="btn btn--secondary js-convo" href="/contact?topic=films" data-topic="films" data-track="cta_click" data-track-place="films">Contact Viaclin</a>
         </div>
       </div>
-      {site.linkedin && (
+      {(site.youtube || site.linkedin) && (
         <div class="block" data-reveal style="--d:120ms">
-          <h3>Follow on LinkedIn</h3>
-          <p>New films and supply notes are posted on the Viaclin page.</p>
-          <p>
-            <a class="text-link" href={site.linkedin} rel="noopener noreferrer" target="_blank">
-              Viaclin on LinkedIn<span class="sr-only"> (opens in a new tab)</span>
-            </a>
+          <h3>Follow the series</h3>
+          <p>New films and supply notes are posted on the Viaclin channel and the Viaclin page.</p>
+          <p class="more-split__links">
+            {site.youtube && (
+              <a class="text-link" href={site.youtube} rel="noopener noreferrer" target="_blank">
+                Viaclin on YouTube<span class="sr-only"> (opens in a new tab)</span>
+              </a>
+            )}
+            {site.linkedin && (
+              <a class="text-link" href={site.linkedin} rel="noopener noreferrer" target="_blank">
+                Viaclin on LinkedIn<span class="sr-only"> (opens in a new tab)</span>
+              </a>
+            )}
           </p>
         </div>
       )}
@@ -139,23 +132,6 @@ const schema = [
 
   <ContactBand />
 </Base>
-
-<script>
-  // Swap a film tile for the YouTube player when the visitor presses play. No request goes to YouTube before that.
-  document.querySelectorAll<HTMLElement>('[data-film]').forEach((screen) => {
-    const button = screen.querySelector('button');
-    button?.addEventListener('click', () => {
-      const frame = document.createElement('iframe');
-      frame.src = `https://www.youtube-nocookie.com/embed/${screen.dataset.film}?autoplay=1&rel=0`;
-      frame.title = screen.dataset.filmTitle ?? 'Viaclin film';
-      frame.allow = 'autoplay; encrypted-media; picture-in-picture; fullscreen';
-      frame.allowFullscreen = true;
-      frame.referrerPolicy = 'strict-origin-when-cross-origin';
-      screen.replaceChildren(frame);
-      frame.focus();
-    });
-  });
-</script>
 
 <style>
   .film-group + .film-group {
@@ -171,87 +147,15 @@ const schema = [
     padding: 0;
     display: grid;
     grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: clamp(16px, 2vw, 24px);
+    gap: clamp(24px, 2.6vw, 32px) clamp(16px, 2vw, 24px);
   }
   .film-card {
     display: flex;
     flex-direction: column;
     gap: 6px;
   }
-  .film-card__screen {
-    position: relative;
-    aspect-ratio: 16 / 9;
-    border-radius: var(--radius-lg);
-    overflow: hidden;
-    background: var(--night);
-    color: var(--white);
+  .film-card :global(.film-tile) {
     margin-bottom: 6px;
-  }
-  .film-card__screen :global(iframe) {
-    position: absolute;
-    inset: 0;
-    width: 100%;
-    height: 100%;
-    border: 0;
-  }
-  .film-card__play {
-    position: absolute;
-    inset: 0;
-    width: 100%;
-    border: 0;
-    background: transparent;
-    color: inherit;
-    cursor: pointer;
-  }
-  .film-card__play:focus-visible {
-    outline: 3px solid var(--accent);
-    outline-offset: -3px;
-  }
-  .film-card__number {
-    position: absolute;
-    left: 16px;
-    top: 12px;
-    font-size: 1.6rem;
-    font-weight: 700;
-    opacity: 0.55;
-  }
-  .film-card__length {
-    position: absolute;
-    right: 14px;
-    bottom: 12px;
-    font-size: 0.8rem;
-    padding: 2px 8px;
-    border-radius: 999px;
-    background: rgba(255, 255, 255, 0.14);
-  }
-  .film-card__icon {
-    position: absolute;
-    left: 50%;
-    top: 50%;
-    width: 56px;
-    height: 56px;
-    transform: translate(-50%, -50%);
-    display: grid;
-    place-items: center;
-    border-radius: 50%;
-    background: rgba(255, 255, 255, 0.16);
-    transition: background 160ms ease, transform 160ms ease;
-  }
-  .film-card__play:hover .film-card__icon {
-    background: rgba(255, 255, 255, 0.3);
-    transform: translate(-50%, -50%) scale(1.06);
-  }
-  .film-card__soon {
-    position: absolute;
-    left: 50%;
-    top: 50%;
-    transform: translate(-50%, -50%);
-    font-size: 0.9rem;
-    font-weight: 600;
-    padding: 4px 12px;
-    border-radius: 999px;
-    border: 1px solid rgba(255, 255, 255, 0.4);
-    white-space: nowrap;
   }
   .film-card__meta {
     margin: 0;
@@ -263,9 +167,20 @@ const schema = [
     margin: 0;
     font-size: 1.05rem;
   }
+  .film-card__title a {
+    color: inherit;
+    text-decoration: none;
+  }
+  .film-card__title a:hover {
+    text-decoration: underline;
+    text-underline-offset: 4px;
+  }
   .film-card__summary {
     margin: 0;
     color: var(--fg-2);
+  }
+  .film-card__more {
+    margin: auto 0 0;
   }
   .more-split {
     display: grid;
@@ -278,6 +193,11 @@ const schema = [
     flex-wrap: wrap;
     gap: 12px;
     margin-top: 16px;
+  }
+  .more-split__links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 var(--space-5);
   }
   @media (max-width: 960px) {
     .film-list {

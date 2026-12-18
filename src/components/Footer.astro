@@ -2,7 +2,7 @@
 // Footer: reversed lockup, service and company links, legal set, company details, last update.
 import Logo from './Logo.astro';
 import Icon from './Icon.astro';
-import { services, company, legal } from '../data/nav';
+import { services, expertiseLinks, company, legal } from '../data/nav';
 import { site, builtOn, formatDate } from '../data/site';
 
 const year = builtOn.slice(0, 4);
@@ -29,12 +29,20 @@ const year = builtOn.slice(0, 4);
         <p class="site-footer__strap">{site.strapline}</p>
       </div>
 
-      <nav aria-label="Services">
-        <h2>Services</h2>
-        <ul>
-          {services.map((item) => <li><a href={item.href}>{item.title}</a></li>)}
-        </ul>
-      </nav>
+      <div class="site-footer__stack">
+        <nav aria-label="Services">
+          <h2>Services</h2>
+          <ul>
+            {services.map((item) => <li><a href={item.href}>{item.title}</a></li>)}
+          </ul>
+        </nav>
+        <nav aria-label="Expertise">
+          <h2>Expertise</h2>
+          <ul>
+            {expertiseLinks.map((item) => <li><a href={item.href}>{item.title}</a></li>)}
+          </ul>
+        </nav>
+      </div>
 
       <nav aria-label="Company">
         <h2>Company</h2>
@@ -42,6 +50,9 @@ const year = builtOn.slice(0, 4);
           {company.map((item) => <li><a href={item.href}>{item.title}</a></li>)}
           {site.linkedin && (
             <li><a href={site.linkedin} rel="noopener noreferrer" target="_blank">LinkedIn<span class="sr-only"> (opens in a new tab)</span></a></li>
+          )}
+          {site.youtube && (
+            <li><a href={site.youtube} rel="noopener noreferrer" target="_blank">YouTube<span class="sr-only"> (opens in a new tab)</span></a></li>
           )}
           <li><a href={`mailto:${site.email}`}>{site.email}</a></li>
         </ul>
@@ -79,6 +90,13 @@ const year = builtOn.slice(0, 4);
     margin-top: var(--space-3);
     font-weight: 600;
     color: var(--white);
+  }
+
+  /* services and expertise share one column */
+  .site-footer__stack {
+    display: grid;
+    gap: var(--space-6);
+    align-content: start;
   }
 
   /* search and the theme switch sit here, out of the header */

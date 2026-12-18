@@ -1,0 +1,176 @@
+---
+// One film as a navy tile with a play button. Pressing play swaps the tile for the YouTube player, served from
+// youtube-nocookie.com. No request goes to YouTube before that, so the page stays light and sets no third party
+// cookie on arrival. A film with no youtubeId shows as "Online soon".
+// `stage` is the large tile on a film's own page; without it the tile is a card in the grid on /films.
+import Icon from './Icon.astro';
+import { filmLabel, type Film } from '../data/films';
+
+interface Props {
+  film: Film;
+  stage?: boolean;
+}
+
+const { film, stage = false } = Astro.props;
+const label = filmLabel(film);
+---
+
+{film.youtubeId ? (
+  <div class:list={['film-tile', stage && 'film-tile--stage']} data-film={film.youtubeId} data-film-title={film.title}>
+    <button class="film-tile__play" type="button" aria-label={`Play film ${film.number}: ${film.title}`}>
+      <span class="film-tile__number" aria-hidden="true">{label}</span>
+      <span class="film-tile__icon"><Icon name="play" /></span>
+      <span class="film-tile__length" aria-hidden="true">3 min</span>
+    </button>
+  </div>
+) : (
+  <div class:list={['film-tile', 'film-tile--soon', stage && 'film-tile--stage']}>
+    <span class="film-tile__number" aria-hidden="true">{label}</span>
+    <span class="film-tile__soon">Online soon</span>
+    <span class="film-tile__length" aria-hidden="true">3 min</span>
+  </div>
+)}
+
+<script>
+  import { track } from '../scripts/analytics';
+
+  // Swap a film tile for the YouTube player when the visitor presses play.
+  document.querySelectorAll<HTMLElement>('[data-film]').forEach((tile) => {
+    const button = tile.querySelector('button');
+    button?.addEventListener('click', () => {
+      const frame = document.createElement('iframe');
+      frame.src = `https://www.youtube-nocookie.com/embed/${tile.dataset.film}?autoplay=1&rel=0`;
+      frame.title = tile.dataset.filmTitle ?? 'Viaclin film';
+      frame.allow = 'autoplay; encrypted-media; picture-in-picture; fullscreen';
+      frame.allowFullscreen = true;
+      frame.referrerPolicy = 'strict-origin-when-cross-origin';
+      tile.replaceChildren(frame);
+      frame.focus();
+      track('video_toggle', { film: frame.title, state: 'play' });
+    });
+  });
+</script>
+
+<style>
+  .film-tile {
+    position: relative;
+    aspect-ratio: 16 / 9;
+    border-radius: var(--radius-lg);
+    overflow: hidden;
+    background: var(--night);
+    color: var(--white);
+  }
+
+  /* the stage tile sits on the hero ground in both themes, so a ring and a lift mark its edge */
+  .film-tile--stage {
+    border-radius: var(--radius-xl);
+    box-shadow: var(--shadow-float), 0 0 0 1px rgba(255, 255, 255, 0.16);
+  }
+
+  .film-tile :global(iframe) {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    border: 0;
+  }
+
+  .film-tile__play {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    border: 0;
+    background: transparent;
+    color: inherit;
+    cursor: pointer;
+  }
+
+  .film-tile__play:focus-visible {
+    outline: 3px solid var(--green-light);
+    outline-offset: -3px;
+  }
+
+  .film-tile__number {
+    position: absolute;
+    left: 16px;
+    top: 12px;
+    font-size: 1.6rem;
+    font-weight: 700;
+    opacity: 0.55;
+  }
+
+  .film-tile__length {
+    position: absolute;
+    right: 14px;
+    bottom: 12px;
+    font-size: 0.8rem;
+    padding: 2px 8px;
+    border-radius: var(--radius-pill);
+    background: rgba(255, 255, 255, 0.14);
+  }
+
+  .film-tile__icon {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    width: 56px;
+    height: 56px;
+    transform: translate(-50%, -50%);
+    display: grid;
+    place-items: center;
+    border-radius: 50%;
+    background: rgba(255, 255, 255, 0.16);
+    transition: background var(--dur-1) ease, transform var(--dur-1) ease;
+  }
+
+  .film-tile__play:hover .film-tile__icon {
+    background: rgba(255, 255, 255, 0.3);
+    transform: translate(-50%, -50%) scale(1.06);
+  }
+
+  .film-tile--stage .film-tile__number {
+    left: clamp(18px, 2.4vw, 28px);
+    top: clamp(14px, 2vw, 22px);
+    font-size: clamp(1.8rem, 3.2vw, 2.6rem);
+  }
+
+  .film-tile--stage .film-tile__icon {
+    width: clamp(64px, 7vw, 84px);
+    height: clamp(64px, 7vw, 84px);
+    background: var(--green);
+  }
+
+  .film-tile--stage .film-tile__icon :global(svg) {
+    width: 30px;
+    height: 30px;
+  }
+
+  .film-tile--stage .film-tile__play:hover .film-tile__icon {
+    background: var(--green-deep);
+  }
+
+  .film-tile--stage .film-tile__length {
+    right: clamp(16px, 2.2vw, 24px);
+    bottom: clamp(14px, 2vw, 20px);
+    font-size: var(--text-sm);
+  }
+
+  .film-tile__soon {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    transform: translate(-50%, -50%);
+    font-size: 0.9rem;
+    font-weight: 600;
+    padding: 4px 12px;
+    border-radius: var(--radius-pill);
+    border: 1px solid rgba(255, 255, 255, 0.4);
+    white-space: nowrap;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .film-tile__icon {
+      transition: none;
+    }
+  }
+</style>

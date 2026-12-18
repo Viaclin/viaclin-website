@@ -1,0 +1,284 @@
+---
+// One page per film: the player, the transcript, the matching free course and the films either side.
+// Film data lives in src/data/films.ts and the transcripts in src/data/transcripts.ts.
+// The address is /film/<slug>; the list of every film is /films.
+import Base from '../../layouts/Base.astro';
+import PageHero from '../../components/PageHero.astro';
+import FilmTile from '../../components/FilmTile.astro';
+import ContactBand from '../../components/ContactBand.astro';
+import { site } from '../../data/site';
+import { films, filmLabel, filmDuration, groupOf, type Film } from '../../data/films';
+import { transcripts } from '../../data/transcripts';
+import { courses } from '../../data/training';
+import { rfpTemplate } from '../../data/downloads';
+
+export function getStaticPaths() {
+  return films.map((film) => ({ params: { slug: film.slug }, props: { film } }));
+}
+
+interface Props {
+  film: Film;
+}
+
+const { film } = Astro.props;
+const path = `/film/${film.slug}`;
+const label = filmLabel(film);
+const transcript = transcripts[film.number] ?? [];
+const course = courses[film.course - 1];
+const group = groupOf(film);
+const index = films.indexOf(film);
+const previous = index > 0 ? films[index - 1] : undefined;
+const next = index < films.length - 1 ? films[index + 1] : undefined;
+const watchUrl = film.youtubeId ? `https://www.youtube.com/watch?v=${film.youtubeId}` : '';
+
+// The service area closest to the film's topic, by its course: AI, then packaging and launch, then the rest.
+const service =
+  film.course === 12
+    ? { title: 'Optimised Operations', href: '/services/optimised-operations' }
+    : film.course === 8 || film.course === 9
+      ? { title: 'Project Management', href: '/services/project-management' }
+      : { title: 'Supply Chain Consultancy', href: '/services/supply-chain-consultancy' };
+
+const title = `${film.title}: free three minute film, Viaclin`;
+const description = `${film.summary} Film ${film.number} of ${films.length} in the free Viaclin series on life science supply chains, with a full transcript.`;
+
+const schema = [
+  ...(film.youtubeId
+    ? [
+        {
+          '@context': 'https://schema.org',
+          '@type': 'VideoObject',
+          '@id': `${site.url}${path}#film`,
+          name: film.title,
+          description: film.summary,
+          thumbnailUrl: [`https://i.ytimg.com/vi/${film.youtubeId}/hqdefault.jpg`],
+          uploadDate: `${film.published}T00:00:00+00:00`,
+          duration: filmDuration,
+          embedUrl: `https://www.youtube-nocookie.com/embed/${film.youtubeId}`,
+          url: `${site.url}${path}`,
+          inLanguage: 'en',
+          isFamilyFriendly: true,
+          isAccessibleForFree: true,
+          ...(transcript.length ? { transcript: transcript.join(' ') } : {}),
+          publisher: { '@id': `${site.url}/#organisation` },
+        },
+      ]
+    : []),
+  {
+    '@context': 'https://schema.org',
+    '@type': 'BreadcrumbList',
+    itemListElement: [
+      { '@type': 'ListItem', position: 1, name: 'Home', item: `${site.url}/` },
+      { '@type': 'ListItem', position: 2, name: 'Films', item: `${site.url}/films` },
+      { '@type': 'ListItem', position: 3, name: film.title, item: `${site.url}${path}` },
+    ],
+  },
+];
+---
+
+<Base title={title} description={description} path={path} schema={schema}>
+  <PageHero
+    title={film.title}
+    lead={film.summary}
+    eyebrow={`Film ${label}, free, three minutes`}
+    crumbs={[{ title: 'Films', href: '/films' }, { title: film.title }]}
+  >
+    <FilmTile slot="media" film={film} stage />
+    {watchUrl && (
+      <p class="film-links">
+        <a class="text-link" href={watchUrl} rel="noopener noreferrer" target="_blank" data-track="cta_click" data-track-place="film-youtube">
+          Watch on YouTube<span class="sr-only"> (opens in a new tab)</span>
+        </a>
+        <a class="text-link" href="#transcript">Read the transcript</a>
+      </p>
+    )}
+    <p class="film-note small">
+      The film plays from YouTube in privacy mode. Nothing loads from YouTube until you press play.
+    </p>
+  </PageHero>
+
+  <section class="section section--mist" id="transcript" aria-labelledby="transcript-title">
+    <div class="container film-body">
+      <article class="film-transcript" data-reveal>
+        <p class="eyebrow">Transcript</p>
+        <h2 id="transcript-title">What the film says</h2>
+        {transcript.length ? (
+          <div class="prose film-transcript__text">
+            {transcript.map((paragraph) => <p>{paragraph}</p>)}
+          </div>
+        ) : (
+          <p class="lead">The transcript goes online with the film.</p>
+        )}
+        <p class="film-transcript__end small">
+          The film closes with who Viaclin is and how to reach us: <a class="text-link text-link--inline" href={`mailto:${site.email}`}>{site.email}</a>.
+        </p>
+      </article>
+
+      <aside class="film-side" aria-label="Go further">
+        {course && (
+          <div class="block" data-reveal style="--d:90ms">
+            <h2 class="film-side__title">The matching free course</h2>
+            <p><strong>{course.title}.</strong> Six short lessons, a certificate and a working template to keep.</p>
+            <p class="small">Template: {course.template}</p>
+            <a class="text-link" href="/scm-training#courses" data-track="cta_click" data-track-place="film-course">See the free courses</a>
+          </div>
+        )}
+        {film.course === 5 && (
+          <div class="block" data-reveal style="--d:135ms">
+            <h2 class="film-side__title">Free template</h2>
+            <p>{rfpTemplate.title}: an {rfpTemplate.format} for comparing bids on cost and a weighted score. No form, no sign-up.</p>
+            <a class="text-link" href={rfpTemplate.file} download data-track="cta_click" data-track-place="film-template">Download the template</a>
+          </div>
+        )}
+        <div class="block" data-reveal style="--d:180ms">
+          <h2 class="film-side__title">When you need it done</h2>
+          <p>Viaclin senior operators run this work for sponsors, with one accountable lead.</p>
+          <a class="text-link" href={service.href}>See {service.title}</a>
+        </div>
+        <div class="block" data-reveal style="--d:270ms">
+          <h2 class="film-side__title">A question on this film?</h2>
+          <p>Ask, and a consultant who does this work replies. No commitment, no obligations.</p>
+          <a class="text-link js-convo" href="/contact?topic=films" data-topic="films" data-track="cta_click" data-track-place="film-ask">Start a Conversation</a>
+        </div>
+      </aside>
+    </div>
+  </section>
+
+  <section class="section" id="more-films" aria-labelledby="more-films-title">
+    <div class="container">
+      <div class="section-head" data-reveal>
+        <p class="eyebrow">{group.name}</p>
+        <h2 id="more-films-title">Keep watching</h2>
+      </div>
+      <nav class="film-pager" aria-label="Previous and next film">
+        {previous ? (
+          <a class="film-pager__link card" href={`/film/${previous.slug}`} rel="prev" data-reveal>
+            <span class="film-pager__dir">Previous film</span>
+            <span class="film-pager__name">{filmLabel(previous)} {previous.title}</span>
+          </a>
+        ) : <span></span>}
+        {next ? (
+          <a class="film-pager__link film-pager__link--next card" href={`/film/${next.slug}`} rel="next" data-reveal style="--d:90ms">
+            <span class="film-pager__dir">Next film</span>
+            <span class="film-pager__name">{filmLabel(next)} {next.title}</span>
+          </a>
+        ) : <span></span>}
+      </nav>
+      <p class="film-all" data-reveal><a class="text-link" href="/films">See all {films.length} films</a></p>
+    </div>
+  </section>
+
+  <ContactBand topic="films" />
+</Base>
+
+<style>
+  .film-links {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 var(--space-5);
+  }
+
+  .film-note {
+    max-width: 44ch;
+    color: var(--fg-3);
+  }
+
+  .film-body {
+    display: grid;
+    grid-template-columns: minmax(0, 1.5fr) minmax(0, 0.8fr);
+    gap: clamp(32px, 6vw, 88px);
+    align-items: start;
+  }
+
+  .film-transcript > * + * {
+    margin-top: var(--space-4);
+  }
+
+  .film-transcript__text {
+    margin-top: var(--space-6);
+    max-width: var(--measure);
+  }
+
+  .film-transcript__text :global(p + p) {
+    margin-top: var(--space-4);
+  }
+
+  .film-transcript__end {
+    margin-top: var(--space-6);
+    padding-top: var(--space-4);
+    border-top: 1px solid var(--rule);
+    max-width: var(--measure);
+    color: var(--fg-2);
+  }
+
+  .film-side {
+    display: grid;
+    gap: var(--space-6);
+    position: sticky;
+    top: calc(var(--header-h) + 32px);
+  }
+
+  .film-side__title {
+    font-size: var(--text-xl);
+    font-weight: 600;
+    line-height: 1.25;
+    letter-spacing: -0.005em;
+    margin-bottom: var(--space-3);
+  }
+
+  .film-pager {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: clamp(16px, 2vw, 24px);
+  }
+
+  .film-pager__link {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    color: var(--fg);
+    text-decoration: none;
+  }
+
+  .film-pager__link--next {
+    text-align: right;
+    align-items: flex-end;
+  }
+
+  .film-pager__dir {
+    font-size: var(--text-sm);
+    font-weight: 600;
+    color: var(--link);
+  }
+
+  .film-pager__name {
+    font-size: var(--text-lg);
+    font-weight: 600;
+    line-height: 1.3;
+  }
+
+  .film-all {
+    margin-top: clamp(20px, 3vw, 32px);
+  }
+
+  @media (max-width: 900px) {
+    .film-body {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    .film-side {
+      position: static;
+    }
+  }
+
+  @media (max-width: 560px) {
+    .film-pager {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    .film-pager__link--next {
+      text-align: left;
+      align-items: flex-start;
+    }
+  }
+</style>
