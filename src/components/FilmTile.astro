@@ -16,7 +16,7 @@ const label = filmLabel(film);
 ---
 
 {film.youtubeId ? (
-  <div class:list={['film-tile', stage && 'film-tile--stage']} data-film={film.youtubeId} data-film-title={film.title}>
+  <div class:list={['film-tile', stage && 'film-tile--stage']} data-youtube={film.youtubeId} data-youtube-title={film.title}>
     <button class="film-tile__play" type="button" aria-label={`Play film ${film.number}: ${film.title}`}>
       <span class="film-tile__number" aria-hidden="true">{label}</span>
       <span class="film-tile__icon"><Icon name="play" /></span>
@@ -35,12 +35,13 @@ const label = filmLabel(film);
   import { track } from '../scripts/analytics';
 
   // Swap a film tile for the YouTube player when the visitor presses play.
-  document.querySelectorAll<HTMLElement>('[data-film]').forEach((tile) => {
-    const button = tile.querySelector('button');
+  // The attribute is data-youtube, because data-film belongs to the background footage (video.ts).
+  document.querySelectorAll<HTMLElement>('[data-youtube]').forEach((tile) => {
+    const button = tile.querySelector<HTMLButtonElement>('.film-tile__play');
     button?.addEventListener('click', () => {
       const frame = document.createElement('iframe');
-      frame.src = `https://www.youtube-nocookie.com/embed/${tile.dataset.film}?autoplay=1&rel=0`;
-      frame.title = tile.dataset.filmTitle ?? 'Viaclin film';
+      frame.src = `https://www.youtube-nocookie.com/embed/${tile.dataset.youtube}?autoplay=1&rel=0`;
+      frame.title = tile.dataset.youtubeTitle ?? 'Viaclin film';
       frame.allow = 'autoplay; encrypted-media; picture-in-picture; fullscreen';
       frame.allowFullscreen = true;
       frame.referrerPolicy = 'strict-origin-when-cross-origin';

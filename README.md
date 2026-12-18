@@ -30,11 +30,15 @@ The contract for copy, voice and structure is `../VIACLIN_WEBSITE_SPEC.md`. The 
 11. [Run an A/B test](#run-an-ab-test)
 12. [Company details in site.ts](#company-details-in-sitets)
 13. [Add a genuine client quote](#add-a-genuine-client-quote)
-14. [House rules for copy](#house-rules-for-copy)
-15. [Speed testing](#speed-testing)
-16. [QA commands](#qa-commands)
-17. [Deploy to GitHub Pages](#deploy-to-github-pages)
-18. [Launch checklist](#launch-checklist)
+14. [Add a case study](#add-a-case-study)
+15. [Films and transcripts](#films-and-transcripts)
+16. [Expertise pages, questions and the free template](#expertise-pages-questions-and-the-free-template)
+17. [The booking link](#the-booking-link)
+18. [House rules for copy](#house-rules-for-copy)
+19. [Speed testing](#speed-testing)
+20. [QA commands](#qa-commands)
+21. [Deploy to GitHub Pages](#deploy-to-github-pages)
+22. [Launch checklist](#launch-checklist)
 
 ## Commands
 
@@ -57,10 +61,12 @@ Run `npm run qa` before every build. A failing copy check blocks a release.
 ## Project layout
 
 ```
-public/            files served as they are: films, favicons, robots.txt, share image, brand downloads
+public/            files served as they are: footage, favicons, robots.txt, share image, brand downloads, free downloads
 src/assets/        the logo set and client logos, inlined at build time
 src/styles/        tokens, base, components, print
-src/data/          site.ts (company facts), nav.ts, services.ts, videos.ts, clients.ts, experiments.ts
+src/data/          site.ts (company facts), nav.ts, services.ts, videos.ts, clients.ts, experiments.ts,
+                   films.ts and transcripts.ts, training.ts, engagement.ts, faqs.ts, expertise.ts,
+                   casestudies.ts, downloads.ts
 src/layouts/       Base.astro (every page), Legal.astro (legal pages)
 src/components/    shared building blocks
 src/scripts/       client modules: theme, nav, reveal, video, contact, consent, analytics, utm, ab, search
@@ -107,6 +113,7 @@ Google signals and ad personalisation are switched off in the site code. The sit
 5. Back in Search Console, press Verify.
 6. Open Sitemaps in the left menu, enter `sitemap-index.xml` and press Submit. The full address is `https://viaclin.com/sitemap-index.xml`.
 7. Keep the variable in place. Google looks for the tag again from time to time and drops the verification when it has gone.
+8. For Bing, open `https://www.bing.com/webmasters`, sign in with the company Microsoft account and choose "Import from Google Search Console". Bing copies the verified site and its sitemap, so no second tag is needed.
 
 The sitemap leaves out `/thanks`, `/404`, `/brand` and `/search`. Each of the four also carries a noindex tag.
 
@@ -261,6 +268,42 @@ The site carries no testimonials at launch, and it never carries an invented one
 5. No star ratings and no review markup in the structured data. Google does not accept review markup that a company publishes about itself.
 6. If the client withdraws permission, remove the quote the same day.
 
+## Add a case study
+
+The site carries no case study until a real one is approved, and it never carries an invented one. `src/data/casestudies.ts` starts with an empty list; while it is empty no section, page or link shows anywhere.
+
+1. Write the case study from real work: the situation, what Viaclin did, what changed. Each result is a fact the client would confirm, with its measure and its period. No prices and no fees.
+2. Describe the client without the name, for example "Clinical-stage biotech, EU", unless the approval says the name may be used.
+3. Get the exact text approved in writing by the client, and by the intermediary where the work ran through one. File the email.
+4. Add the entry to the array in `src/data/casestudies.ts` with the approval date in `approvedOn`. An entry without that date stays off the site.
+5. Run `npm run qa` and `npm run build`. The case study shows on the home page, on its service page, on the expertise pages of that service and at `/work/<slug>`.
+6. If approval is withdrawn, remove the entry the same day.
+
+## Films and transcripts
+
+The films are hosted on the Viaclin YouTube channel (`youtube` in `src/data/site.ts`). `/films` lists every film and each film has its own page at `/film/<slug>` with the player, a transcript and structured data for search engines.
+
+- A film plays through `youtube-nocookie.com`, and the player loads when a visitor presses play. Before that the page makes no request to YouTube. `/privacy` and `/cookies` say so; keep them in step if the player changes.
+- To add a film: add an entry to `src/data/films.ts` (number, slug, title, summary, YouTube ID, the day it went up, the matching course), then add its transcript to `src/data/transcripts.ts` under the same number, one string per paragraph.
+- The YouTube ID is the part after `v=` in the address of the film. A film with an empty ID shows as "Online soon".
+- A transcript records the narration as spoken, taken from the caption file that ships with the film. If the copy QA flags a word in it, do not restyle the transcript: allow the phrase at the top of `scripts/copy-qa.mjs` with a note that names the film, or record the film again.
+- Once a film is live, leave its slug alone. Search engines and LinkedIn posts hold the address.
+
+## Expertise pages, questions and the free template
+
+- **Expertise pages** live at `/expertise/<slug>` and their copy sits in `src/data/expertise.ts`: one page for each question a supply team types into a search engine. Each gathers the work, the free films, the free course and, where there is one, a free template. To add a page, add an entry there and a link in `expertiseLinks` in `src/data/nav.ts`.
+- **Questions** for the three service pages sit in `src/data/faqs.ts`. Every answer restates something a service page already says, so change the two together. Each page passes its list to `faqSchema()` so the questions reach search engines as structured data.
+- **The free template** is `public/downloads/ViaclinRFPEvaluationTemplate.xlsx`, the workbook from SCM Training course 5, described in `src/data/downloads.ts`. It downloads without a form. To swap it for a newer build, replace the file and keep the name.
+- **Ways to engage** and the "How it starts" paragraph sit in `src/data/engagement.ts`, shared by the home page and the service pages.
+
+## The booking link
+
+`booking` in `src/data/site.ts` holds the address of a public booking page for the thirty-minute first call. While it is empty, no booking link shows.
+
+1. Create the booking page. Microsoft Bookings comes with Microsoft 365 Business Standard: open `https://outlook.office.com/bookings`, create a personal booking page with one thirty-minute meeting type, and copy its public address.
+2. Paste the address into `booking` in `src/data/site.ts` and run `npm run build`. The button "Book a thirty-minute call" then shows beside "Start a Conversation" in every "How it starts" section and on `/contact`.
+3. Add the booking provider to the table under "Who processes it" on `/privacy`, and move `legalUpdated` to the new date.
+
 ## House rules for copy
 
 These apply to every line: page copy, alt text, meta descriptions, error messages and code comments. `npm run qa` enforces the first three and the personal-reference rule; section 0 of the specification has the full list.
@@ -365,7 +408,9 @@ If the site ever moves to Vercel: import the repository there (framework preset 
 - [ ] With the banner unanswered, the Network tab shows requests to `viaclin.com` alone
 - [ ] "Accept all", "Reject all" and "Choose" each work, and "Cookie settings" in the footer reopens the dialog
 - [ ] After "Accept all", the GA4 Realtime report shows the visit
-- [ ] Search Console is verified and `sitemap-index.xml` is submitted
+- [ ] Search Console is verified and `sitemap-index.xml` is submitted; Bing Webmaster Tools has imported the site
+- [ ] Each film plays on `/films` and on its own page, and the Network tab shows no request to YouTube before play
+- [ ] The booking link is in `site.ts`, or the owner accepts launching without it
 - [ ] The share image previews well in the LinkedIn Post Inspector
 - [ ] An unknown address such as `/nothing-here` shows the custom 404 page
 - [ ] Lighthouse meets the targets on `/` and on one service page

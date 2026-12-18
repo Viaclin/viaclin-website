@@ -67,6 +67,15 @@ if (siteSource) {
   else if (linkedin) advice(`LinkedIn value does not look like a company page: ${linkedin}`, 'Use the full company page URL, for example https://www.linkedin.com/company/your-page. A personal profile breaks the house rules.');
   else advice('LinkedIn company page is empty (linkedin in src/data/site.ts)', 'Nothing renders while it is empty. Add the company page URL when the page exists; the footer, the contact page and the structured data pick it up.');
 
+  const booking = siteValue('booking');
+  if (booking && /^https:\/\//i.test(booking)) ok(`Booking page set: ${booking}`);
+  else if (booking) advice(`Booking value is not a full https address: ${booking}`, 'Use the public address of the booking page, starting with https://.');
+  else advice('Booking page is empty (booking in src/data/site.ts)', 'No booking link shows while it is empty. Create a public booking page for the thirty-minute call and paste its address; the README has the steps.');
+
+  const youtube = siteValue('youtube');
+  if (youtube) ok(`YouTube channel set: ${youtube}`);
+  else advice('YouTube channel is empty (youtube in src/data/site.ts)', 'The footer and the films page link to the channel once it is set.');
+
   const email = siteValue('email');
   if (email === 'info@viaclin.com') ok('Contact email is info@viaclin.com');
   else blocker(`Contact email is "${email ?? ''}"`, 'Set email to info@viaclin.com in src/data/site.ts.');
