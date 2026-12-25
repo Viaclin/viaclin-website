@@ -1,0 +1,70 @@
+---
+// Privacy policy for the Amach Android app. Google Play links here. The app carries the same text in
+// PrivacyPolicy.kt (repository activityplanner), so change both together.
+import Legal from '../../layouts/Legal.astro';
+import { site } from '../../data/site';
+
+const toc = [
+  { id: 'who-we-are', title: 'Who we are' },
+  { id: 'what-viaclin-holds', title: 'What Viaclin holds' },
+  { id: 'on-your-phone', title: 'What stays on your phone' },
+  { id: 'location', title: 'Your location' },
+  { id: 'texts', title: 'Texts to your safety contact' },
+  { id: 'ai-features', title: 'AI features' },
+  { id: 'other-services', title: 'Other services' },
+  { id: 'security', title: 'How data is protected' },
+  { id: 'deleting', title: 'Keeping and deleting data' },
+  { id: 'your-choices', title: 'Your choices and rights' },
+  { id: 'children', title: 'Children' },
+  { id: 'changes', title: 'Changes' },
+];
+
+const mailto = `mailto:${site.email}`;
+---
+
+<Legal
+  title="Amach privacy policy: Viaclin"
+  description="How the Amach Android app handles your location, safety contact, texts and settings, which services receive data, and how to delete it."
+  lead="What the Amach app keeps on your phone, what leaves it, and who receives it."
+  path="/amach/privacy"
+  updated="2026-12-25"
+  toc={toc}
+>
+  <h2 id="who-we-are">Who we are</h2>
+  <p>Amach is an Android app made by {site.legalName}, company number {site.croNumber}, registered in {site.country}. This policy covers the Amach app. For any question, write to <a href={mailto}>{site.email}</a>.</p>
+
+  <h2 id="what-viaclin-holds">What Viaclin holds</h2>
+  <p>Nothing from the app. Amach has no accounts, adverts or analytics, and it sends no data to Viaclin. If you write to us, we hold your email for as long as it takes to answer you.</p>
+
+  <h2 id="on-your-phone">What stays on your phone</h2>
+  <p>Your settings, saved places, condition reports, “about you” note, safety contact and check-in details. API keys are encrypted on the phone. Android may include settings in your own Google backup. A running check-in is left out of that backup.</p>
+
+  <h2 id="location">Your location</h2>
+  <p>With your permission, Amach reads your position while the app is open. It sends the position, without your name, to Open-Meteo for the forecast and to the OSRM router for drive times. Your phone’s maker or Google may turn the position into a place name.</p>
+  <p>The morning brief, condition alerts and regular free slots run when the app is closed. For these, Amach sends the last place it saved to Open-Meteo about once an hour. It does not read your position in the background. You can turn them off in Settings.</p>
+  <p>You can refuse the location permission and choose a place by hand. When you search for a place, the words you type go to Open-Meteo.</p>
+
+  <h2 id="texts">Texts to your safety contact</h2>
+  <p>With your permission, the check-in timer sends texts from your phone to the contact you enter: your plan if you ask for it, an alert if you are not back on time, and a note when your plans change or you are safe. The texts can hold your activity, place, return time and map links to your start and destination. Your mobile network carries them. Tell your contact before you add their number.</p>
+
+  <h2 id="ai-features">AI features</h2>
+  <p>These are off until you add your own Claude API key or AI server. Then Amach sends your place or position, the forecast, your activities, surf level and free time, and your “about you” note to that service to write plans and find events. Anthropic’s privacy policy covers what Claude receives. Your contact’s name and number are never sent.</p>
+
+  <h2 id="other-services">Other services</h2>
+  <p>Open-Meteo, the OSRM router, Met Éireann and Google receive your internet address when Amach contacts them, as any website does. Amach shares nothing for advertising, and Viaclin does not sell data.</p>
+
+  <h2 id="security">How data is protected</h2>
+  <p>Amach contacts these services over an encrypted connection. The exception is an AI server that you set up on a plain http address. Other apps cannot read what Amach keeps on your phone.</p>
+
+  <h2 id="deleting">Keeping and deleting data</h2>
+  <p>What Amach keeps stays on your phone until you delete it. Clear the app’s data or uninstall Amach to remove it. Texts you have sent stay in your messages app and on your contact’s phone.</p>
+
+  <h2 id="your-choices">Your choices and rights</h2>
+  <p>Turn permissions off in your phone’s settings at any time. To ask for a copy of any email you have sent us, or for its deletion, write to <a href={mailto}>{site.email}</a>. You can also complain to the Data Protection Commission at <a href="https://www.dataprotection.ie" rel="noopener noreferrer">dataprotection.ie</a>.</p>
+
+  <h2 id="children">Children</h2>
+  <p>Amach is not aimed at children under 13.</p>
+
+  <h2 id="changes">Changes</h2>
+  <p>If this policy changes, the new text appears on this page with a new date.</p>
+</Legal>
