@@ -640,6 +640,8 @@ function walk(dir) {
   if (!existsSync(dir)) return found;
   for (const entry of readdirSync(dir, { withFileTypes: true })) {
     if (entry.name === 'node_modules' || entry.name.startsWith('.git')) continue;
+    // Licence texts belong to their authors and must stay word for word, so the word checks skip them.
+    if (/licen[cs]e\.txt$/i.test(entry.name)) continue;
     const full = join(dir, entry.name);
     if (entry.isDirectory()) found.push(...walk(full));
     else if (EXTENSIONS.has(extname(entry.name).toLowerCase())) found.push(full);

@@ -39,8 +39,9 @@ const service =
       ? { title: 'Project Management', href: '/services/project-management' }
       : { title: 'Supply Chain Consultancy', href: '/services/supply-chain-consultancy' };
 
-const title = `${film.title}: free three minute film, Viaclin`;
-const description = `${film.summary} Film ${film.number} of ${films.length} in the free Viaclin series on life science supply chains, with a full transcript.`;
+const title = `${film.title}: free film, Viaclin`;
+// Search results show about 155 characters, so the summary leads and the rest stays short.
+const description = `${film.summary} A free three minute film with a full transcript.`;
 
 const schema = [
   ...(film.youtubeId
